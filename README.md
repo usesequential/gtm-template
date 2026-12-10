@@ -14,7 +14,7 @@ The template sets the SDK's settings in `window.sequentialConfig`, then loads th
 
 ## Add it to your container
 
-Until the template is in the Community Template Gallery, import it by hand:
+Add it from the Community Template Gallery: in Google Tag Manager, click **Templates**, then **Search Gallery** in the **Tag Templates** section, search for Sequential, and click **Add to workspace**. Or import it by hand with steps 1 and 2. Then do steps 3 and 4.
 
 1. In Google Tag Manager, open **Templates**, then **Tag Templates → New**.
 2. Open the menu (⋮) and select **Import**. Select `template.tpl` from this repository.
