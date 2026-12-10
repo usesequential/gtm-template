@@ -79,6 +79,14 @@ ___TEMPLATE_PARAMETERS___
     "displayName": "App version (optional)",
     "simpleValueType": true,
     "help": "Optional. The version of your app, for example {{App Version}}. Sequential puts it on every event. 1 to 64 printable ASCII characters."
+  },
+  {
+    "type": "CHECKBOX",
+    "name": "visitorCookie",
+    "checkboxText": "Share one visitor id across this site's subdomains",
+    "simpleValueType": true,
+    "defaultValue": true,
+    "help": "On: Sequential keeps each visitor's anonymous id in a cookie named __sq_id_ and a code for your project, on your site's own domain, so a visitor who moves between your subdomains counts as one person. Off: each subdomain keeps its own id. List the cookie with your analytics cookies."
   }
 ]
 
@@ -145,6 +153,11 @@ if (copyFromWindow('sequential') && !copyFromWindow('sequential._q')) {
 const config = { key: key, api: api };
 if (data.release !== undefined && data.release !== null && makeString(data.release) !== '') {
   config.release = makeString(data.release);
+}
+// Unticked: no visitor cookie (__sq_id_ + the project's code), so each subdomain keeps its own id. The SDK turns it off only for the boolean
+// false. A tag saved before this field existed has no visitorCookie, and the cookie stays on (the SDK's default).
+if (data.visitorCookie === false) {
+  config.cookie = false;
 }
 
 // Set before the script goes in: the SDK reads window.sequentialConfig once, as it boots.
@@ -439,6 +452,31 @@ scenarios:
       key: 'sq_sequential_ABCDEFGHIJKLMNOPQRSTUV',
       api: 'https://api.usesequential.com'
     }, true);
+- name: Leaves the visitor cookie on when the box is ticked or the field is missing
+  code: |-
+    mockData.visitorCookie = true;
+    runCode(mockData);
+    assertApi('setInWindow').wasCalledWith('sequentialConfig', {
+      key: 'sq_sequential_ABCDEFGHIJKLMNOPQRSTUV',
+      api: 'https://api.usesequential.com'
+    }, true);
+
+    mockData.visitorCookie = undefined;
+    runCode(mockData);
+    assertApi('setInWindow').wasCalledWith('sequentialConfig', {
+      key: 'sq_sequential_ABCDEFGHIJKLMNOPQRSTUV',
+      api: 'https://api.usesequential.com'
+    }, true);
+- name: Turns the visitor cookie off when the box is unticked
+  code: |-
+    mockData.visitorCookie = false;
+    runCode(mockData);
+
+    assertApi('setInWindow').wasCalledWith('sequentialConfig', {
+      key: 'sq_sequential_ABCDEFGHIJKLMNOPQRSTUV',
+      api: 'https://api.usesequential.com',
+      cookie: false
+    }, true);
 - name: Fails when the SDK cannot load
   code: |-
     mock('injectScript', function(url, onSuccess, onFailure) {
@@ -560,6 +598,6 @@ setup: |-
 
 ___NOTES___
 
-The Sequential SDK reads window.sequentialConfig (key, api, release) when its own <script> element has
+The Sequential SDK reads window.sequentialConfig (key, api, release, cookie) when its own <script> element has
 no data-key. This template sets that config with setInWindow, then loads the SDK with injectScript.
 It waits for analytics_storage consent when consent mode is in use. Fire it once per page.
