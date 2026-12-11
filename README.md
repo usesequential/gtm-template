@@ -11,10 +11,11 @@ The template sets the SDK's settings in `window.sequentialConfig`, then loads th
 | Project key | Yes | Your project's Sequential ingest key. It starts with `sq_sequential_`. In Sequential, open **Settings → Projects → your project → Setup** and copy the `data-key` value from the install snippet. |
 | API host | Yes | The host that receives your events. On the hosted service, keep `https://api.usesequential.com`. It must be an `https://` address with no path. |
 | App version | No | Your app's version, for example `{{App Version}}`. Sequential puts it on every event. 1 to 64 printable ASCII characters. |
+| Share one visitor id across this site's subdomains | No (on by default) | Sequential keeps each visitor's anonymous id in a cookie named `__sq_id_` and a code for your project, on your site's own domain, so a visitor who moves between your subdomains counts as one person. Untick it to keep a separate id on each subdomain. List the cookie with your analytics cookies. |
 
 ## Add it to your container
 
-Until the template is in the Community Template Gallery, import it by hand:
+Add it from the Community Template Gallery: in Google Tag Manager, click **Templates**, then **Search Gallery** in the **Tag Templates** section, search for Sequential, and click **Add to workspace**. Or import it by hand with steps 1 and 2. Then do steps 3 and 4.
 
 1. In Google Tag Manager, open **Templates**, then **Tag Templates → New**.
 2. Open the menu (⋮) and select **Import**. Select `template.tpl` from this repository.
